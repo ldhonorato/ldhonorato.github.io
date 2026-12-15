@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOBLAB · Aula 09 · Generalização e overfitting</title>
+<style>
+:root{--navy:#10254b;--ink:#162846;--muted:#4c5e77;--paper:#f1f4f9;--line:#d7dfeb;--pink:#a81754;--green:#006c60}
+*{box-sizing:border-box}html{scroll-padding-top:5rem}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+.wrap{width:min(1120px,92%);margin:auto}header{background:var(--navy);color:#fff;padding:3.5rem 0 2.7rem}.hero{display:grid;grid-template-columns:1.35fr 1fr;gap:2.5rem;align-items:center}.eyebrow,.kicker{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:750}.eyebrow{color:#ffc2dc}.kicker{color:var(--pink)}h1,h2,h3{line-height:1.12;letter-spacing:-.025em}h1{font-size:clamp(2.35rem,6vw,4.65rem);margin:.42em 0 .28em}h2{font-size:clamp(1.65rem,3vw,2.35rem);margin:.2em 0 .65em}h3{font-size:1.16rem;margin:1.15em 0 .4em}p{margin:.55em 0 .85em}.hero p{color:#dbe6fa;max-width:57ch}.readout{border:1px solid #577098;background:#142e59;border-radius:17px;padding:1.25rem}.readout strong{display:block;font-size:1.55rem}.readout a{color:#fff}
+nav{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid var(--line)}nav .wrap{display:flex;overflow:auto;gap:.3rem;padding:.55rem 0}nav a{white-space:nowrap;padding:.42rem .65rem;text-decoration:none;border-radius:8px}nav a:hover{background:#edf1f8}a{color:#174d8e}main{padding:1.3rem 0}section,footer .wrap{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(1rem,3.2vw,2rem);margin-bottom:1rem}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.4rem;align-items:start}.lab{background:#f7f9fd;border:1px solid var(--line);border-radius:12px;padding:1rem}.lab h3{margin-top:0}.lab label{display:block;font-weight:650}canvas{width:100%;display:block;height:225px}button,select{font:inherit;color:var(--ink);background:#fff;border:1px solid #879ab7;border-radius:7px;padding:.32rem .65rem;cursor:pointer}button:hover{background:#e7effa}button[aria-pressed=true]{background:var(--navy);color:#fff}input[type=range]{width:100%;accent-color:var(--pink)}:focus-visible{outline:3px solid #a81754;outline-offset:3px}.muted,.caption{color:var(--muted);font-size:.91rem}.note{border-left:4px solid var(--pink);padding:.45rem .85rem;background:#fff3f8}.eq{display:block;background:#edf3fc;border-radius:7px;padding:.6rem .75rem;font-family:ui-monospace,monospace;overflow-wrap:anywhere}.table{overflow:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.43rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}th{background:#edf3fc}details{border-top:1px solid var(--line);margin-top:1rem;padding-top:.65rem}summary{font-weight:700;cursor:pointer}.quiz{margin-top:1.2rem;border:0;border-top:1px solid var(--line);padding:1rem 0 0;min-width:0}.quiz legend{padding-right:.6rem;font-weight:750}.options{display:flex;flex-wrap:wrap;gap:.5rem}.feedback{font-weight:600;color:var(--green);margin-bottom:0}.feedback.retry{color:var(--pink)}.units{display:grid;grid-template-columns:repeat(6,1fr);gap:.35rem;margin:.7rem 0}.unit{text-align:center;padding:.55rem .1rem;border:1px solid #a0b6d8;border-radius:7px;background:#e2edff;font-variant-numeric:tabular-nums}.off{background:#f5e4ed;border-style:dashed;color:#752344}.legend{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.88rem}.train{color:#174d8e}.val{color:#a81754}.truth{color:#006c60}footer{padding-bottom:1.3rem}
+@media(max-width:730px){.hero,.grid{grid-template-columns:1fr}.hero{gap:1rem}header{padding:2rem 0}canvas{height:210px}}
+@media print{nav,button,input[type=range],select{display:none}body,section,.lab{background:#fff}header,.readout{background:#fff;color:#162846}.hero p,.eyebrow,.readout a{color:#162846}section{break-inside:avoid}details:not([open])>:not(summary){display:block}}
+</style>
+</head>
+<body>
+<header><div class="wrap hero"><div>
+<div class="eyebrow">Curso MOBLAB · Aula 09 · Aquecimento</div>
+<h1>Generalização<br>e overfitting</h1>
+<p>O que acontece quando um modelo aprende muito bem os exemplos do treino, mas erra ao receber dados de uma máquina nova?</p>
+</div><aside class="readout">
+<strong>30 min de percurso principal</strong>
+<p>Reserve mais 15 min para a dupla descida e o caso final. Teste suas hipóteses nos gráficos e confira as respostas ao longo da página.</p>
+<p id="progress" aria-live="polite">0 de 7 estações respondidas</p>
+<a href="#dados">Começar pelo caso da bancada ↓</a>
+</aside></div></header>
+<nav aria-label="Estações"><div class="wrap">
+<a href="#dados">Dados novos</a><a href="#curvas">Curvas</a><a href="#bias">Viés e variância</a><a href="#penalidade">L1 e L2</a><a href="#dropout">Dropout</a><a href="#parada">Early stopping</a><a href="#dupla">Dupla descida</a><a href="#caso">Caso final</a>
+</div></nav>
+<main class="wrap">
+<noscript><p class="note">Ative o JavaScript para usar os gráficos, os simuladores e a correção das perguntas.</p></noscript>
+<section id="dados">
+<div class="kicker">Estação 1 · 4 min</div><h2>De onde vêm os dados novos?</h2>
+<div class="grid"><div>
+<p>Uma MLP recebe janelas de vibração e usa temperatura e rotação para estimar a severidade de uma falha. O erro no treino é baixo. A próxima medição virá de um motor que ficou fora da coleta inicial. Que avaliação representa essa situação?</p>
+<p><strong>Generalizar</strong> é manter bom desempenho em exemplos independentes e representativos do uso previsto. Janelas consecutivas da mesma gravação podem compartilhar amostras ou padrões específicos do motor.</p>
+<p class="note">Se o alvo é um motor novo, separe os conjuntos por motor. Se o alvo são medições futuras da mesma frota, faça um corte temporal e preserve a ordem.</p>
+</div><div class="table"><table><thead><tr><th>Conjunto</th><th>Como usar</th></tr></thead><tbody>
+<tr><td>Treino</td><td>Ajustar pesos e aprender estatísticas de pré-processamento, como média e desvio para padronizar.</td></tr>
+<tr><td>Validação</td><td>Escolher arquitetura, força de regularização, taxa de dropout e época de parada.</td></tr>
+<tr><td>Teste</td><td>Estimar o desempenho final do fluxo escolhido em dados reservados.</td></tr>
+</tbody></table><p class="caption">Com poucos motores, use validação cruzada por grupos durante a seleção e preserve um teste independente quando viável.</p></div></div>
+<fieldset class="quiz" data-answer="1" data-feedback="Separe os motores antes de gerar janelas ou ajustar o pré-processamento. Isso mede melhor a transferência para outro motor."><legend>Qual divisão responde à pergunta sobre um motor inédito?</legend><div class="options"><button type="button">Sortear todas as janelas</button><button type="button">Reservar motores inteiros</button><button type="button">Separar pela severidade prevista</button></div><p class="feedback" aria-live="polite"></p></fieldset>
+</section>
+<section id="curvas">
+<div class="kicker">Estação 2 · 6 min</div><h2>Leia as curvas antes de mexer no modelo</h2>
+<div class="grid"><div>
+<p>Compare a mesma métrica nas duas partições ao longo do treino. Aqui usamos MSE, o erro quadrático médio. Valores menores indicam melhor desempenho.</p>
+<ul><li><strong>Subajuste.</strong> Treino e validação com erro alto. Investigue capacidade, variáveis disponíveis e convergência.</li><li><strong>Ajuste adequado.</strong> Validação com erro baixo para a tarefa e nível de ruído. Compare com um modelo de referência.</li><li><strong>Sobreajuste.</strong> Erro baixo no treino e pior em dados independentes. Uma divergência persistente após a melhora inicial é um sinal típico.</li></ul>
+<p>O <strong>gap de generalização</strong> pode ser estimado como MSE de validação menos MSE de treino. Leia também os níveis absolutos. Um gap de 0,02 pode ocorrer com ambos os erros altos, enquanto uma diferença grande pode envolver mudança de distribuição entre motores.</p>
+<p class="caption">Para a comparação, calcule a mesma métrica preditiva com o modelo em modo de avaliação, sem dropout e sem incluir a penalidade no valor exibido.</p>
+</div><div class="lab">
+<h3>Três históricos de treinamento</h3><label for="scenario">Cenário simulado</label>
+<select id="scenario"><option value="over">Validação volta a piorar</option><option value="under">Ambos os erros ficam altos</option><option value="good">Ambos os erros diminuem</option></select>
+<p class="legend"><span class="train">━ Treino</span><span class="val">┄ Validação</span></p>
+<canvas id="history" role="img" aria-label="MSE de treino e de validação por época"></canvas>
+<label for="epoch">Época <output id="epochLabel">15</output></label><input id="epoch" type="range" min="1" max="15" value="15">
+<p id="historyRead" class="caption" aria-live="polite"></p>
+</div></div>
+<fieldset class="quiz" data-answer="2" data-feedback="O mínimo de validação corresponde à época 8. Continuar reduz o MSE de treino, mas piora o desempenho na validação simulada."><legend>No cenário em que a validação volta a piorar, qual época você salvaria?</legend><div class="options"><button type="button">1</button><button type="button">15</button><button type="button">8</button></div><p class="feedback" aria-live="polite"></p></fieldset>
+</section>
+<section id="bias">
+<div class="kicker">Estação 3 · 7 min</div><h2>Viés e variância aparecem quando repetimos o treino</h2>
+<div class="grid"><div>
+<p>Imagine repetir o experimento com várias amostras de treino independentes. Fixe a mesma entrada <em>x</em> e observe as previsões. <strong>Viés</strong> é a diferença entre a previsão média e a resposta média verdadeira. <strong>Variância</strong> mede quanto as previsões oscilam entre os treinos.</p>
+<p>Para regressão sob perda quadrática, com um novo alvo independente das amostras usadas no treino, o erro esperado em <em>x</em> se decompõe em:</p>
+<span class="eq">MSE esperado = viés² + variância + ruído irredutível</span>
+<p>O ruído é a variabilidade de <em>Y</em> para o mesmo <em>x</em>. Na bancada, vibrações de origem externa ou variáveis que ficaram fora das entradas podem contribuir para essa parcela.</p>
+<p>No KNN de regressão, <strong>k pequeno</strong> reage a detalhes locais e tende a ser mais sensível à troca de amostra. <strong>k grande</strong> suaviza previsões, mas pode apagar uma curvatura real. O compromisso clássico surge quando ganhos em um termo passam a custar mais no outro.</p>
+</div><div class="lab">
+<h3>O mesmo KNN em várias amostras</h3><p class="caption">Simulação com 80 conjuntos de treino de 30 pontos. As linhas cinza mostram oito dos ajustes. Troque <em>k</em> e observe a dispersão.</p>
+<label for="neighbors">Vizinhos <output id="kLabel">1</output></label><input id="neighbors" type="range" min="1" max="30" value="1">
+<p class="legend"><span class="train">━ Média dos ajustes</span><span class="truth">┄ Função verdadeira</span></p>
+<canvas id="knn" role="img" aria-label="Previsões KNN de várias amostras, média e função verdadeira"></canvas>
+<p id="knnRead" class="caption" aria-live="polite"></p>
+<p class="caption">Valores estimados nas posições do gráfico. A variância teórica do ruído da simulação é 0,083.</p>
+</div></div>
+<fieldset class="quiz" data-answer="0" data-feedback="Viés mede o deslocamento da média em relação à função verdadeira. A dispersão entre ajustes mede a variância."><legend>Em um ponto, as previsões ficam próximas entre si e afastadas da resposta média verdadeira. Qual é a leitura?</legend><div class="options"><button type="button">Viés alto e variância baixa</button><button type="button">Viés baixo e variância alta</button><button type="button">Ruído necessariamente alto</button></div><p class="feedback" aria-live="polite"></p></fieldset>
+</section>
+<section id="penalidade">
+<div class="kicker">Estação 4 · 5 min</div><h2>L1 e L2 mudam o objetivo de treinamento</h2>
+<div class="grid"><div>
+<p>Regularizar é introduzir um mecanismo que favoreça soluções com melhor desempenho fora do treino. Uma forma é adicionar uma penalidade aos pesos <em>w</em> durante o ajuste.</p>
+<span class="eq">L1: perda dos dados + λ ∑ |wᵢ|</span>
+<span class="eq">L2: perda dos dados + λ ∑ wᵢ²</span>
+<p><strong>L1</strong> favorece pesos exatamente zero em muitos problemas. <strong>L2</strong> desestimula especialmente pesos de grande magnitude e tende a encolhê-los. <strong>λ</strong> regula a força da penalidade. Um valor excessivo pode produzir subajuste.</p>
+<p>Em modelos lineares, padronizar atributos com estatísticas do treino ajuda a tornar a penalização dos coeficientes comparável entre atributos de escalas diferentes.</p>
+</div><div class="lab">
+<h3>Quanto cada solução paga?</h3><p>Dois candidatos têm a mesma perda nos dados, 0,40. O candidato A tem pesos (3, 0), e B tem (1,5; 1,5).</p>
+<label for="lambda">Força λ <output id="lambdaLabel">0,10</output></label>
+<input id="lambda" type="range" min="0" max=".5" step=".01" value=".1">
+<div class="table"><table><thead><tr><th>Objetivo</th><th>A</th><th>B</th></tr></thead><tbody id="penaltyRows"></tbody></table></div>
+<p class="caption">É uma comparação de objetivos para dois candidatos fixos. Em um treino real os pesos são reajustados para cada λ.</p>
+</div></div>
+<fieldset class="quiz" data-answer="1" data-feedback="Para λ positivo, L2 cobra 9λ de A e 4,5λ de B. L1 cobra 3λ de ambos neste exemplo."><legend>Com a mesma perda nos dados e λ positivo, qual penalidade favorece B sobre A?</legend><div class="options"><button type="button">Apenas L1</button><button type="button">Apenas L2</button><button type="button">As duas</button></div><p class="feedback" aria-live="polite"></p></fieldset>
+</section>
+<section id="dropout">
+<div class="kicker">Estação 5 · 4 min</div><h2>Dropout altera as ativações durante o treino</h2>
+<div class="grid"><div>
+<p>Em uma camada com dropout, cada ativação pode ser zerada temporariamente com probabilidade <em>p</em>. A máscara é sorteada durante o treino. Os pesos continuam fazendo parte da rede.</p>
+<p>Essa perturbação reduz a dependência de combinações fixas de ativações. No <strong>dropout invertido</strong>, cada ativação preservada é multiplicada por <strong>1/(1−p)</strong>, o que mantém sua expectativa. Na validação, no teste e na inferência convencional, a camada repassa as ativações completas.</p>
+<p class="note">Escolha <em>p</em> pela validação. Taxas muito altas podem dificultar aprender o padrão.</p>
+</div><div class="lab">
+<h3>Uma camada com seis ativações</h3>
+<label for="dropRate">Probabilidade de zerar <output id="dropLabel">0,50</output></label>
+<input id="dropRate" type="range" min="0" max=".8" step=".1" value=".5">
+<label for="dropMode">Modo</label><select id="dropMode"><option value="train">Treinamento</option><option value="eval">Avaliação</option></select>
+<p class="caption">Antes da camada: 0,8 · 0,4 · 1,1 · 0,6 · 0,2 · 0,9</p><div class="units" id="dropUnits" aria-live="polite"></div>
+<button type="button" id="mask">Sortear nova máscara</button>
+<p class="caption" id="dropNote"></p>
+</div></div>
+<fieldset class="quiz" data-answer="2" data-feedback="Com p = 0,5, uma ativação preservada dobra durante o treino. Em avaliação, a saída corresponde à ativação original."><legend>Uma ativação de 0,8 sobrevive à máscara com p = 0,5. Quais são as saídas no treino e em avaliação?</legend><div class="options"><button type="button">0,8 e 1,6</button><button type="button">0,4 e 0,8</button><button type="button">1,6 e 0,8</button></div><p class="feedback" aria-live="polite"></p></fieldset>
+</section>
+<section id="parada">
+<div class="kicker">Estação 6 · 4 min</div><h2>Early stopping escolhe quando parar e o que restaurar</h2>
+<div class="grid"><div>
+<p>Acompanhe uma métrica de validação ao fim de cada época. Guarde os pesos da melhor época monitorada. Se a métrica ficar várias épocas sem melhora suficiente, interrompa o treino e restaure o melhor checkpoint.</p>
+<ul><li><strong>Paciência.</strong> Número de épocas consecutivas sem melhora relevante que serão toleradas antes de parar.</li><li><strong>Melhora mínima.</strong> Limiar para tratar uma mudança como progresso. Ajuda a lidar com pequenas oscilações.</li><li><strong>Direção.</strong> Minimize MSE ou perda. Maximize métricas como F1, se ela for a escolhida para o problema.</li></ul>
+<p>Uma época ruim pode ser apenas oscilação. O checkpoint guardado pode ser anterior à época em que a execução termina.</p>
+</div><div class="lab">
+<h3>Escolha a paciência</h3>
+<p class="caption">A sequência é a da validação que piora na estação 2. A simulação considera qualquer redução estrita do MSE como melhora.</p>
+<label for="patience">Paciência <output id="patienceLabel">3</output></label><input id="patience" type="range" min="1" max="10" value="3">
+<canvas id="stopChart" role="img" aria-label="MSE de validação com marcações do checkpoint e da última época executada"></canvas>
+<p id="stopRead" class="caption" aria-live="polite"></p>
+</div></div>
+<fieldset class="quiz" data-answer="0" data-feedback="O treino termina na época 11 após três épocas sem melhora. O checkpoint restaurado é o da época 8."><legend>Se a melhor época foi 8 e as três seguintes pioraram, o que ocorre com paciência 3?</legend><div class="options"><button type="button">Para na 11 e restaura a 8</button><button type="button">Para na 8 e restaura a 8</button><button type="button">Para na 11 e restaura a 11</button></div><p class="feedback" aria-live="polite"></p></fieldset>
+</section>
+<section id="dupla">
+<div class="kicker">Estação 7 · Aprofundamento · 8 min</div><h2>Dupla descida e o limiar de interpolação</h2>
+<div class="grid"><div>
+<p>No cenário clássico, a curva de erro em dados novos pode ter forma de U à medida que aumentamos a flexibilidade. Em alguns problemas, esse erro volta a cair depois de um pico perto do <strong>limiar de interpolação</strong>, região em que os modelos passam a conseguir ajustar quase perfeitamente o treino.</p>
+<p>Perto do limiar, pode haver poucas maneiras de passar por todos os pontos, e a solução pode ser sensível à amostra. Com mais capacidade, podem existir muitas soluções interpolantes. A regra de ajuste decide qual é selecionada. Em certos modelos, uma solução de norma mínima produz um ajuste mais estável nessa região.</p>
+<p class="note">Interpolação descreve o ajuste nos pontos de treino. Generalização descreve o desempenho em exemplos independentes. A segunda descida depende do problema, dos dados e do algoritmo.</p>
+<details><summary>Leia o exemplo matemático do MLU-Explain em três passos</summary><p>O material usa uma regressão linear por partes com pontos de quebra aleatórios. Poucos pontos de quebra limitam as curvaturas. Perto do limiar, uma interpolação pode exigir mudanças abruptas entre amostras. Com muitos pontos de quebra, a solução escolhida minimiza a norma dos coeficientes associados às mudanças de inclinação. Essa regra permite estudar quantitativamente o comportamento observado nesse modelo específico.</p></details>
+</div><div class="lab">
+<h3>Três regimes de capacidade</h3>
+<p class="legend"><span class="train">━ Treino</span><span class="val">┄ Dados novos</span></p>
+<canvas id="descent" role="img" aria-label="Curva ilustrativa com dois mínimos e um pico intermediário de erro em dados novos"></canvas>
+<label for="capacity">Posição na curva esquemática</label><input id="capacity" type="range" min="1" max="15" value="9">
+<p id="descentRead" class="caption" aria-live="polite"></p>
+<p class="caption">Curvas esquemáticas. O eixo horizontal representa a capacidade em uma família de modelos, enquanto o da estação 2 representa épocas de um mesmo treino.</p>
+</div></div>
+<fieldset class="quiz" data-answer="1" data-feedback="As duas soluções podem interpolar o treino e ter desempenhos diferentes em dados independentes. A regra que escolhe a solução importa."><legend>Dois modelos interpolam os mesmos dados. O que você pode concluir?</legend><div class="options"><button type="button">Têm o mesmo erro em dados novos</button><button type="button">Podem generalizar de modos diferentes</button><button type="button">Ambos atingiram o mínimo em dados novos</button></div><p class="feedback" aria-live="polite"></p></fieldset>
+</section>
+<section id="caso">
+<div class="kicker">Caso final · 7 min</div><h2>Qual modelo você levaria para a bancada?</h2>
+<p>Você precisa prever a severidade de falha de um motor inédito. A divisão foi feita por motor e todos os MSEs abaixo foram calculados em modo de avaliação. O conjunto de teste segue reservado.</p>
+<div class="table"><table><thead><tr><th>Configuração</th><th>MSE treino</th><th>MSE validação</th><th>Gap</th></tr></thead><tbody>
+<tr><td>A · MLP larga, 80 épocas</td><td>0,03</td><td>0,39</td><td>0,36</td></tr>
+<tr><td>B · Mesma MLP, L2 e parada antecipada</td><td>0,10</td><td>0,18</td><td>0,08</td></tr>
+<tr><td>C · MLP pequena, dropout alto</td><td>0,29</td><td>0,31</td><td>0,02</td></tr>
+</tbody></table></div>
+<ol><li>Qual modelo você escolheria agora? Use a validação e o gap para justificar.</li><li>O que você treinaria para descobrir quanto L2 e parada antecipada contribuíram para o resultado de B?</li><li>Como avaliaria o modelo se o próximo motor operasse em uma faixa de rotação ausente das coletas anteriores?</li></ol>
+<details><summary>Conferir uma resposta comentada</summary>
+<p><strong>1.</strong> B tem o menor MSE de validação. A é compatível com sobreajuste. C tem o menor gap, mas erra mais nas duas partições em relação a B, o que é compatível com subajuste.</p>
+<p><strong>2.</strong> Compare a MLP larga em quatro condições: sem os dois mecanismos, só L2, só parada antecipada e ambos. Mantenha a mesma divisão e procure repetir as execuções com as mesmas sementes em cada condição para comparar a variabilidade e a interação entre técnicas.</p>
+<p><strong>3.</strong> A nova faixa pode implicar mudança de distribuição. Colete dados representativos desse regime e avalie por faixa de operação. Para o uso originalmente previsto, avalie a configuração final congelada nos motores reservados do teste.</p>
+</details>
+<details><summary>Sequência sugerida para os slides</summary>
+<ol><li>Abra com a pergunta sobre a máquina nova e a divisão por motores.</li><li>Pause no mínimo da curva de validação e peça a época que a turma salvaria.</li><li>Alterne <em>k</em> entre 1, 6 e 30 e mostre a média e a dispersão dos ajustes.</li><li>Compare os mecanismos: L1/L2 alteram o objetivo, dropout altera ativações durante o treino e early stopping escolhe o checkpoint.</li><li>Mostre a dupla descida como extensão da discussão de capacidade e feche pedindo a justificativa da escolha entre A, B e C.</li></ol>
+</details>
+</section>
+</main>
+<footer><div class="wrap"><h2>Para continuar a leitura</h2><ul>
+<li>Exemplos de KNN, repetição de amostras e decomposição do erro. <a href="https://mlu-explain.github.io/bias-variance/">MLU-Explain · The Bias Variance Tradeoff</a></li>
+<li>Introdução visual ao comportamento depois do limiar de interpolação. <a href="https://mlu-explain.github.io/double-descent/">MLU-Explain · Double Descent, parte 1</a></li>
+<li>Explicação com regressão linear por partes. <a href="https://mlu-explain.github.io/double-descent2/">MLU-Explain · Double Descent, parte 2</a></li>
+</ul><p class="caption">Os dados e históricos desta página foram construídos para fins didáticos.</p></div></footer>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const fmt = (n, digits = 2) => n.toFixed(digits).replace(".", ",");
+const mean = xs => xs.reduce((sum, x) => sum + x, 0) / xs.length;
+const trainColor = "#174d8e", valColor = "#a81754", truthColor = "#006c60";
+const histories = {
+  over: [[.93,.75,.62,.52,.44,.37,.31,.26,.21,.17,.13,.10,.08,.06,.05],
+         [.98,.82,.70,.60,.51,.45,.39,.34,.36,.40,.45,.49,.53,.57,.62]],
+  under: [[.99,.90,.83,.79,.75,.72,.70,.69,.68,.67,.66,.65,.64,.64,.63],
+          [1,.94,.88,.83,.80,.77,.75,.74,.73,.72,.71,.70,.70,.69,.69]],
+  good: [[.93,.79,.65,.54,.46,.39,.34,.30,.27,.24,.22,.20,.19,.17,.16],
+         [.98,.86,.75,.64,.56,.48,.43,.39,.35,.31,.28,.26,.24,.23,.22]]
+};
+function chart(id, {lines, range, ticks, labels, marks = []}) {
+  const canvas = get(id);
+  const {width, height} = canvas.getBoundingClientRect();
+  const scale = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  const left = 40, right = width - 16, top = 18, bottom = height - 42;
+  const n = lines[0].values.length;
+  const x = i => left + (right - left) * i / (n - 1);
+  const y = v => bottom - (bottom - top) * (v - range[0]) / (range[1] - range[0]);
+  ctx.font = "11px system-ui";
+  ctx.fillStyle = "#435774";
+  ctx.textAlign = "right";
+  ticks.forEach(v => {
+    ctx.strokeStyle = "#dce4f1";
+    ctx.beginPath(); ctx.moveTo(left, y(v)); ctx.lineTo(right, y(v)); ctx.stroke();
+    ctx.fillText(fmt(v, 2), left - 6, y(v) + 4);
+  });
+  ctx.strokeStyle = "#8e9fb9";
+  ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, bottom); ctx.lineTo(right, bottom); ctx.stroke();
+  ctx.textAlign = "center";
+  ctx.fillText(labels[0], (left + right) / 2, height - 4);
+  labels[1].forEach(([i, label]) => ctx.fillText(label, x(i), bottom + 15));
+  marks.forEach(({index, color}) => {
+    ctx.strokeStyle = color; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(x(index), top); ctx.lineTo(x(index), bottom); ctx.stroke();
+  });
+  lines.forEach(({values, color, dash = [], weight = 2}) => {
+    ctx.strokeStyle = color; ctx.lineWidth = weight; ctx.setLineDash(dash);
+    ctx.beginPath();
+    values.forEach((v, i) => i === 0 ? ctx.moveTo(x(i), y(v)) : ctx.lineTo(x(i), y(v)));
+    ctx.stroke();
+  });
+}
+const basicTicks = [0,.25,.5,.75,1];
+const epochLabels = ["Época", [[0,1],[4,5],[7,8],[10,11],[14,15]]];
+function showHistory() {
+  const [train, val] = histories[get("scenario").value];
+  const idx = Number(get("epoch").value) - 1;
+  get("epochLabel").textContent = idx + 1;
+  get("historyRead").textContent = `Treino ${fmt(train[idx])} · Validação ${fmt(val[idx])} · Gap ${fmt(val[idx]-train[idx])}`;
+  chart("history", {lines:[{values:train,color:trainColor},{values:val,color:valColor,dash:[6,4]}],
+    range:[0,1],ticks:basicTicks,labels:epochLabels,marks:[{index:idx,color:"#667a99"}]});
+}
+let seed = 5063;
+function random() {
+  seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+const signal = x => Math.sin(2 * Math.PI * x);
+const positions = Array.from({length:81}, (_, i) => i / 80);
+const actual = positions.map(signal);
+const samples = Array.from({length:80}, () => Array.from({length:30}, () => {
+  const x = random();
+  return {x, y:signal(x) + random() - .5};
+}));
+const orderedTargets = samples.map(sample => positions.map(x =>
+  sample.slice().sort((a,b) => Math.abs(a.x-x) - Math.abs(b.x-x)).map(point => point.y)
+));
+function showKnn() {
+  const k = Number(get("neighbors").value);
+  const curves = orderedTargets.map(sample => sample.map(targets => mean(targets.slice(0,k))));
+  const average = positions.map((_,i) => mean(curves.map(curve => curve[i])));
+  const bias = mean(actual.map((y,i) => (average[i]-y)**2));
+  const variance = mean(positions.map((_,i) => mean(curves.map(curve => (curve[i]-average[i])**2))));
+  get("kLabel").textContent = k;
+  get("knnRead").textContent = `Viés² ${fmt(bias,3)} · Variância ${fmt(variance,3)} · MSE esperado estimado ${fmt(bias+variance+1/12,3)}`;
+  chart("knn", {lines:[...curves.slice(0,8).map(values => ({values,color:"#a0acc1",weight:1})),
+    {values:actual,color:truthColor,dash:[6,4]},{values:average,color:trainColor,weight:2.5}],
+    range:[-1.55,1.55],ticks:[-1,0,1],labels:["Entrada x",[[0,"0"],[40,"0,5"],[80,"1"]]]});
+}
+function showPenalty() {
+  const lambda = Number(get("lambda").value);
+  get("lambdaLabel").textContent = fmt(lambda);
+  const rows = [["L1",3,3],["L2",9,4.5]];
+  get("penaltyRows").replaceChildren(...rows.map(([label,a,b]) => {
+    const row = document.createElement("tr");
+    [label,fmt(.4+lambda*a,3),fmt(.4+lambda*b,3)].forEach((value,i) => {
+      const cell = document.createElement(i===0 ? "th" : "td");
+      if (i===0) cell.scope = "row";
+      cell.textContent = value;
+      row.append(cell);
+    });
+    return row;
+  }));
+}
+const activations = [.8,.4,1.1,.6,.2,.9];
+let mask = [.8,.3,.75,.6,.1,.4];
+function showDropout() {
+  const p = Number(get("dropRate").value), training = get("dropMode").value === "train";
+  get("dropLabel").textContent = fmt(p);
+  get("mask").disabled = !training;
+  get("dropUnits").replaceChildren(...activations.map((a,i) => {
+    const removed = training && mask[i] < p;
+    const unit = document.createElement("span");
+    unit.className = removed ? "unit off" : "unit";
+    unit.textContent = fmt(removed ? 0 : training ? a/(1-p) : a);
+    return unit;
+  }));
+  get("dropNote").textContent = training ? `Ativações preservadas × ${fmt(1/(1-p))}. O número de zeros varia por máscara.` : "Em avaliação, as seis ativações são repassadas.";
+}
+function showStop() {
+  const p = Number(get("patience").value), values = histories.over[1];
+  let best = 0, last = values.length - 1, stopped = false;
+  for (let i = 1; i < values.length; i++) {
+    if (values[i] < values[best]) best = i;
+    if (i-best >= p) {
+      last = i; stopped = true; break;
+    }
+  }
+  get("patienceLabel").textContent = p;
+  get("stopRead").textContent = (stopped ? `Parada na época ${last+1}.` :
+    `Paciência não atingida nas ${last+1} épocas disponíveis.`) + ` Melhor checkpoint: época ${best+1}, MSE ${fmt(values[best])}.`;
+  chart("stopChart", {lines:[{values,color:"#b3bfd1",dash:[4,4]},
+    {values:values.slice(0,last+1),color:valColor}],range:[0,1],ticks:basicTicks,labels:epochLabels,
+    marks:[{index:best,color:truthColor},{index:last,color:valColor}]});
+}
+function showDescent() {
+  const train = [.87,.68,.53,.40,.31,.23,.15,.07,.003,.003,.003,.003,.003,.003,.003];
+  const val = [.93,.74,.58,.47,.42,.44,.50,.69,.96,.68,.47,.35,.30,.27,.26];
+  const i = Number(get("capacity").value)-1;
+  get("descentRead").textContent = `Treino ${fmt(train[i],3)} · Dados novos ${fmt(val[i],3)}` +
+    (i===8 ? " · Região do limiar" : i>8 ? " · Regime interpolante" : " · Regime clássico");
+  chart("descent",{lines:[{values:train,color:trainColor},{values:val,color:valColor,dash:[6,4]}],
+    range:[0,1],ticks:basicTicks,labels:["Capacidade do modelo",[[0,"Baixa"],[8,"Limiar"],[14,"Alta"]]],
+    marks:[{index:8,color:"#879ab7"},{index:i,color:valColor}]});
+}
+[["scenario",showHistory],["epoch",showHistory],["neighbors",showKnn],["lambda",showPenalty],
+ ["dropRate",showDropout],["dropMode",showDropout],["patience",showStop],["capacity",showDescent]]
+ .forEach(([id,render]) => get(id).addEventListener("input",render));
+get("mask").addEventListener("click", () => {
+  mask = activations.map(() => Math.random());
+  showDropout();
+});
+const quizzes = [...document.querySelectorAll(".quiz")];
+const storageKey = "moblab-a09-aquecimento-v1";
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(storageKey) || "{}") || {}; } catch {}
+function showAnswers() {
+  let answered = 0, correctCount = 0;
+  quizzes.forEach((quiz,index) => {
+    const chosen = answers[index], correct = String(chosen) === quiz.dataset.answer;
+    const feedback = quiz.querySelector(".feedback");
+    quiz.querySelectorAll("button").forEach((button,i) => button.setAttribute("aria-pressed", i === chosen));
+    if (chosen === undefined) return;
+    answered++;
+    correctCount += Number(correct);
+    feedback.classList.toggle("retry", !correct);
+    feedback.textContent = (correct ? "Correto. " : "Revise sua escolha. ") + quiz.dataset.feedback;
+  });
+  get("progress").textContent = `${answered} de ${quizzes.length} estações respondidas · ${correctCount} corretas`;
+}
+quizzes.forEach((quiz,index) => quiz.querySelectorAll("button").forEach((button,i) => {
+  button.addEventListener("click", () => {
+    answers[index] = i;
+    try { localStorage.setItem(storageKey, JSON.stringify(answers)); } catch {}
+    showAnswers();
+  });
+}));
+const showCharts = () => { showHistory(); showKnn(); showStop(); showDescent(); };
+let resizeFrame;
+window.addEventListener("resize", () => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(showCharts);
+});
+showCharts();
+showPenalty();
+showDropout();
+showAnswers();
+</script>
+</body>
+</html>

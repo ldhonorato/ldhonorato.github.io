@@ -1,0 +1,1 @@
+(()=>{"use strict";const e=document.querySelector(".detection-toggle"),t=document.getElementById("profile-objects");e&&t&&(e.hidden=!1,e.addEventListener("click",()=>{const c="true"===e.getAttribute("aria-checked");e.setAttribute("aria-checked",String(!c)),t.hidden=c}))})();

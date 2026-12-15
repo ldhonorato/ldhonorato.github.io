@@ -1,0 +1,60 @@
+// Personal content integrated with al-folio's light and dark theme variables.
+.personal-home {
+  .post-header { margin-bottom: 2rem; }
+  .post-title { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.04em; }
+  article > .clearfix > p { line-height: 1.8; }
+  h2 { margin-top: 2.5rem; margin-bottom: 1.25rem; }
+}
+.profile-detection {
+  float: right;
+  width: 43%;
+  margin: 0 0 1.5rem 2rem;
+  .profile-detection-photo { position: relative; aspect-ratio: 1.015; overflow: hidden; border-radius: 16px; background: #a59380; }
+  .profile-detection-capture { position: absolute; width: 100%; top: -15.7%; }
+  img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: .6rem; font-size: .75rem; line-height: 1.5; color: var(--global-text-color-light); }
+}
+.profile-objects { position: absolute; inset: 0; }
+.profile-objects[hidden], .detection-toggle[hidden] { display: none; }
+.object-box {
+  position: absolute; border: 2px solid #81ffc2;
+  span { position: absolute; left: -2px; bottom: 100%; background: #81ffc2; color: #0b2418; font: .7rem/1.6 monospace; padding: 0 5px; white-space: nowrap; }
+}
+.object-person { left: 50.7%; width: 28.8%; top: 17.06%; height: 25.6%; }
+.object-coffee { left: 59.6%; width: 18%; top: 65.8%; height: 20.7%; }
+.object-laptop { left: -1%; width: 33%; top: 59.4%; height: 29%; span { left: 14%; } }
+.detection-toggle {
+  position: absolute; top: 12px; left: 12px; border: 1px solid #ffffff80; border-radius: 24px;
+  background: #14251ee8; color: white; padding: .4rem .7rem; font-size: .8rem; cursor: pointer;
+  span { color: #81ffc2; margin-left: .4rem; }
+  &[aria-checked="false"] span { color: #bbb; }
+}
+.home-links { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.5rem 0 2rem; }
+.home-links a { border: 1px solid var(--global-divider-color); padding: .5rem .8rem; border-radius: 24px; }
+.home-section { clear: both; border-top: 1px solid var(--global-divider-color); padding-top: .25rem; }
+.research-areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin: 1.5rem 0 2.5rem; }
+.research-area {
+  min-width: 0;
+  img, .research-data-art { width: 100%; height: auto; aspect-ratio: 1.5; object-fit: cover; border-radius: 10px; }
+  h3 { font-size: 1.2rem; margin: 1rem 0 .75rem; }
+  p, a { font-size: .9rem; line-height: 1.65; }
+}
+.research-data-art {
+  display: flex; flex-direction: column; justify-content: center; gap: .7rem; padding: 1rem;
+  background: radial-gradient(ellipse at top right, #275f68, #10252f); color: #b8f6e0;
+  font: .75rem/1.5 monospace;
+  span:nth-child(2) { color: #fff; }
+}
+.home-contact { clear: both; border: 1px solid var(--global-divider-color); border-radius: 12px; padding: 1.5rem; margin: 2rem 0; background: var(--global-card-bg-color); }
+.personal-home .home-contact h2 { margin-top: 0; }
+.teaching-topics { margin: 1.5rem 0 2.5rem; }
+.teaching-topics details { padding: 1rem 0; border-bottom: 1px solid var(--global-divider-color); }
+.teaching-topics summary { cursor: pointer; font-weight: 600; }
+.teaching-topics p { margin: 1rem 0 0; }
+.detection-toggle:focus-visible, .home-links a:focus-visible, .teaching-topics summary:focus-visible { outline: 3px solid var(--global-theme-color); outline-offset: 4px; }
+@media (max-width: 575px) {
+  .profile-detection { float: none; width: 100%; max-width: 400px; margin: 0 auto 1.5rem; }
+  .research-areas { grid-template-columns: 1fr; gap: 2rem; }
+  .research-area img, .research-data-art { max-height: 240px; }
+  .home-contact { padding: 1.1rem; overflow-wrap: anywhere; }
+}

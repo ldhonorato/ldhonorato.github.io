@@ -2,29 +2,43 @@
 layout: about
 title: Sobre
 permalink: /
-subtitle: Professor no <a href='https://www.ifpb.edu.br/cajazeiras'>IFPB Campus Cajazeiras</a> | <a href="mailto:leandro.silva@ifpb.edu.br">leandro.silva@ifpb.edu.br</a> | <a href='http://lattes.cnpq.br/0772320262691243'>CV Lattes</a>
-
+subtitle: Professor e pesquisador · Engenharia da Computação
 profile:
-  align: right
-  image: prof_pic.jpg
-  image_circular: false # crops the image to make it circular
-  #more_info: >
-  #  <p>555 your office number</p>
-  #  <p>123 your address street</p>
-  #  <p>Your City, State 12345</p>
-
-news: false  # includes a list of news items
-latest_posts: true  # includes a list of the newest posts
-selected_papers: false # includes a list of papers marked as "selected={true}"
-social: true  # includes social icons at the bottom of the page
+  detection: true
+news: false
+latest_posts: true
+selected_papers: true
+social: true
 ---
 
-Olá, eu sou **Leandro**, **pai de Beatriz e Henrique**, **casado com Poliana**, **professor doutor em Engenharia da Computação**, com experiência nas áreas de **sistemas embarcados**, **aprendizagem de máquina** e **visão computacional**. Entusiasta da **educação**, pesquisador e desenvolvedor de soluções de **inteligência computacional** e um aspirante a barista (apreciador de **cafés especiais**).
+Sou **Leandro Honorato de Souza Silva**, professor na **UPE** e no **IFPB** e coordenador do **PPGEC/UPE**. Minha pesquisa combina **visão computacional**, **aprendizado de máquina** e **sistemas embarcados**, com aplicações que vão da reciclagem de placas eletrônicas à automação de processos diversos.
 
-Sou bacharel em Engenharia da Computação (2011) pela Escola Politécnica de Pernambuco da Universidade de Pernambuco (UPE/POLI). Após concluir minha graduação, atuei por quase cinco anos como Especialista em Desenvolvimento de Hardware, participando de projetos que envolviam desde a concepção de hardware até o desenvolvimento de software embarcado. Em paralelo, obtive o título de Mestre em Engenharia da Computação em 2013, cuja dissertação envolveu a exploração de técnicas de aprendizagem de máquina e reconhecimento de padrões em séries temporais de temperatura e umidade provenientes de uma rede de sensores.
+Gosto de aproximar pesquisa e sala de aula: começar com um problema de engenharia, construir uma solução, testar e entender seus limites.
 
-Em 2015, iniciei uma nova etapa como professor no IFPB Campus Cajazeiras, precisando rapidamente aprender a ser professor. Com a ajuda de colegas, tenho as **metodologias de aprendizagem ativa** como objeto de estudo. Também tive a oportunidade de particiar da elaboração do curso de Engenharia de Controle e Automação do IFPB Campus Cajazeiras.
+<div class="home-links">
+  <a href="https://lattes.cnpq.br/0772320262691243">Currículo Lattes ↗</a>
+  <a href="https://orcid.org/0000-0001-6221-2250">ORCID ↗</a>
+  <a href="https://github.com/ldhonorato">GitHub ↗</a>
+</div>
 
-Em 2019, ingressei no doutorado em Engenharia da Computação, também na UPE, pesquisando sobre estratégias de **visão computacional** para reciclagem de Placas de Circuito Impresso. O doutorado ampliou meu horizonte acadêmico e possibilitou-me colaborar em projetos de P&D com empresas privadas, bem como orientar estudantes em seus projetos de pesquisa. Foi durante esse período que brotou minha paixão de forma mais acentuada pelo **café**.
+<section class="home-section" aria-labelledby="research-heading">
+  <h2 id="research-heading">O que pesquiso</h2>
+  {% include research_areas.html %}
+</section>
 
-Defendi minha tese em 2023 e voltei para a minha atuação como professor. E aqui estou, determinado em continuar aprendendo e buscando a excelência como pai, professor, pesquisador e desenvolvedor de soluções computacionais.
+## Sobre mim
+
+Fiz graduação (2011), mestrado (2013) e doutorado (2023) em Engenharia da Computação na Universidade de Pernambuco. Antes da docência, trabalhei por quase cinco anos com desenvolvimento de hardware e software embarcado.
+
+Em 2015, comecei a lecionar no IFPB Campus Cajazeiras, onde também participei da elaboração do curso de Engenharia de Controle e Automação. Hoje, também leciono na Escola Politécnica de Pernambuco e coordeno o Programa de Pós-Graduação em Engenharia da Computação da UPE.
+
+No doutorado, estudei estratégias de visão computacional para reciclagem de placas de circuito impresso. Esse percurso ampliou minhas colaborações em pesquisa e desenvolvimento e minha atuação na orientação de estudantes.
+
+Sou pai de Beatriz e Henrique, casado com Poliana e apreciador de cafés especiais. Continuo aprendendo como pai, professor, pesquisador e aspirante a barista.
+
+<section class="home-contact" aria-labelledby="contact-heading">
+  <h2 id="contact-heading">Orientação e contato</h2>
+  <p>Tem uma ideia de pesquisa ou colaboração? Escreva contando qual problema quer investigar, o que já tentou e como posso ajudar.</p>
+  <p><strong>UPE · POLI</strong><br><a href="mailto:leandro.ssilva@upe.br">leandro.ssilva@upe.br</a></p>
+  <p><strong>IFPB · Cajazeiras</strong><br><a href="mailto:leandro.silva@ifpb.edu.br">leandro.silva@ifpb.edu.br</a></p>
+</section>

@@ -2,10 +2,20 @@
 layout: page
 permalink: /projects/
 title: Projetos
-description: Um espaço para organizar as ideias sobre os projetos em execução e a serem executados.
+description: Visão computacional, aprendizado de máquina e sistemas embarcados aplicados a problemas de engenharia.
 nav: true
 nav_order: 3
 ---
+
+{% include research_areas.html %}
+
+## Pesquisa aplicada
+
+No projeto [WPCB-EFA](https://github.com/ldhonorato/WPCB-EFA), usamos a área ocupada por circuitos integrados para estimar a quantidade de material recuperável na reciclagem de placas eletrônicas. Também investigo o uso de sinais de vibração para reconhecer instabilidades em processos de usinagem.
+
+Veja os resultados na página de [publicações]({{ '/publications/' | relative_url }}).
+
+## Registro de projetos · 2024
 
 A ideia dessa página é apresentar um mapa mental dos principais projetos de pesquisa que tenho colaborado e tentar estabelecer conexões entre os projetos e também com outros pesquisadores. É uma espécie de _zoom out_, que permite visualizar o todo e as suas partes. Outro objetivo essencial dessa página é observar de fora todas as demandas e buscar não assumir mais responsabilidades do que eu consigo atender.
 

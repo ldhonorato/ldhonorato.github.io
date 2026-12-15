@@ -17,7 +17,7 @@ category: materiais
 
 ### Aprendizado de máquina e visão computacional
 
-- [Detecção de Falhas por Vibração com Machine Learning | Estudo de Caso Completo](https://www.youtube.com/watch?v=BODc0LlbSN8)
+- [Detecção de Falhas por Vibração com Machine Learning - Estudo de Caso Completo](https://www.youtube.com/watch?v=BODc0LlbSN8)
 - [Entendendo a métrica mAP no contexto de Object Detection](https://www.youtube.com/watch?v=COQPqUH-HG8)
 - [Evaluation of Contrastive Learning for Electronic Component Detection · ESANN 2023](https://www.youtube.com/watch?v=nntRJCLZNBE)
 

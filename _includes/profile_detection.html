@@ -1,0 +1,15 @@
+<figure class="profile-detection">
+  <div class="profile-detection-photo">
+    <div class="profile-detection-capture">
+      <img src="{{ '/assets/img/leandro.webp' | relative_url }}" width="1560" height="2340" alt="Leandro Honorato à mesa com um notebook e um café gelado." fetchpriority="high">
+      <div id="profile-objects" class="profile-objects" aria-hidden="true">
+        <div class="object-box object-person"><span>professor 0.99</span></div>
+        <div class="object-box object-coffee"><span>café 0.98</span></div>
+        <div class="object-box object-laptop"><span>notebook 0.96</span></div>
+      </div>
+    </div>
+    <button type="button" class="detection-toggle" role="switch" aria-checked="true" aria-controls="profile-objects" aria-describedby="detection-note" hidden>Detecção <span aria-hidden="true">●</span></button>
+  </div>
+  <figcaption id="detection-note">Simulação de detecção de objetos. Valores de confiança ilustrativos.</figcaption>
+</figure>
+<script defer src="{{ '/assets/js/profile-detection.js' | relative_url }}"></script>
